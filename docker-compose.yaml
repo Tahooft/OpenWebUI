@@ -1,8 +1,7 @@
 
 services:
   open-webui:
-    image: ghcr.io/open-webui/open-webui:main
-    container_name: open-webui
+    image: ghcr.io/open-webui/open-webui:v0.13.5
     network_mode: host
     environment:
       OLLAMA_BASE_URL: http://127.0.0.1:11434
@@ -10,6 +9,17 @@ services:
     volumes:
       - open-webui:/app/backend/data
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 4G
 
 volumes:
   open-webui:
